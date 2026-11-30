@@ -33,13 +33,6 @@ export const DEVELOP_TYPE_LABELS: Record<DevelopType, string> = {
     [DevelopType.DEVOPS]: "데브옵스",
 };
 
-export const DEVELOP_TYPE_COLORS: Record<DevelopType, string> = {
-    [DevelopType.FRONTEND]: "bg-blue-100 text-blue-800",
-    [DevelopType.BACKEND]: "bg-green-100 text-green-800",
-    [DevelopType.FULLSTACK]: "bg-purple-100 text-purple-800",
-    [DevelopType.DEVOPS]: "bg-orange-100 text-orange-800",
-};
-
 export type NotePageProps = {
     githubId?: string;
     selectedNote?: Note | null;

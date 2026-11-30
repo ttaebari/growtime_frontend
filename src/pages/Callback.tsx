@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Layout from "@/components/Layout";
 import { AuthService } from "@/services/authService";
 
 const Callback = () => {
@@ -44,11 +45,15 @@ const Callback = () => {
     }, [navigate]);
 
     return (
-        <div className="flex flex-col justify-center items-center min-h-screen">
-            <div className="mb-5 h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-green-600" />
-            <div className="text-xl font-semibold">{statusMessage}</div>
-            <div className="mt-2 text-gray-500">첫 접속은 1~2분 걸릴 수 있습니다.</div>
-        </div>
+        <Layout publicPage>
+            <main className="state-page">
+                <div className="surface state-panel" role="status">
+                    <span className="spinner" />
+                    <h1>{statusMessage}</h1>
+                    <p>첫 접속은 1~2분 걸릴 수 있습니다.</p>
+                </div>
+            </main>
+        </Layout>
     );
 };
 

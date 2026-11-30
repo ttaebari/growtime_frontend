@@ -1,12 +1,14 @@
-import { FC } from "react";
+import Layout from "./Layout";
 
-const MainPageLoading: FC = () => (
-    <div className="flex justify-center items-center min-h-screen bg-white">
-        <div className="p-8 text-center bg-white rounded-2xl shadow-xl">
-            <div className="mx-auto mb-4 w-12 h-12 rounded-full border-b-2 border-blue-600 animate-spin"></div>
-            <div className="text-gray-600">로딩 중...</div>
-        </div>
-    </div>
-);
-
-export default MainPageLoading;
+export default function MainPageLoading() {
+    return (
+        <Layout>
+            <main className="state-page">
+                <div className="state-panel" role="status">
+                    <span className="spinner" />
+                    대시보드를 불러오는 중…
+                </div>
+            </main>
+        </Layout>
+    );
+}

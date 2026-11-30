@@ -28,6 +28,10 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
         } else {
             root.classList.remove("dark");
         }
+        const canvasColor = getComputedStyle(root).getPropertyValue("--canvas").trim();
+        if (canvasColor) {
+            document.querySelector('meta[name="theme-color"]')?.setAttribute("content", canvasColor);
+        }
         localStorage.setItem("theme", theme);
     }, [theme]);
 

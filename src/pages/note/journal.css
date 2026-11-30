@@ -1,0 +1,194 @@
+.journal-heading .back-link {
+    margin-bottom: 10px;
+}
+.note-workspace {
+    display: grid;
+    grid-template-columns: minmax(250px, 32%) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+.note-list-panel {
+    overflow: hidden;
+}
+.list-controls {
+    padding: 18px;
+    border-bottom: 1px solid var(--line);
+}
+.list-controls .section-heading {
+    margin-bottom: 12px;
+}
+.small-field {
+    width: auto;
+    min-height: 34px;
+    padding: 4px 7px;
+    font-size: 0.8rem;
+}
+.search-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+}
+.search-form .button {
+    padding-inline: 12px;
+}
+.note-list {
+    max-height: max(320px, 63vh);
+    overflow-y: auto;
+}
+.note-list .panel-message,
+.list-message {
+    padding: 24px 18px;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+.list-message .button {
+    margin-top: 12px;
+}
+.note-row {
+    width: 100%;
+    display: grid;
+    gap: 5px;
+    padding: 16px 18px;
+    text-align: left;
+    border-left: 3px solid transparent;
+}
+.note-row + .note-row {
+    border-top: 1px solid var(--line);
+}
+.note-row:hover,
+.note-row[aria-pressed="true"] {
+    background: var(--soft);
+}
+.note-row[aria-pressed="true"] {
+    border-left-color: var(--ink);
+}
+.note-row[aria-pressed="true"] .tag {
+    background: var(--paper);
+}
+.note-row strong,
+.note-preview {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.note-row strong {
+    font-size: 1rem;
+}
+.note-preview {
+    font-size: 0.84rem;
+    color: var(--muted);
+}
+.note-row time,
+.note-metadata {
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+.note-reader {
+    min-height: 440px;
+    display: grid;
+}
+.note-article,
+.note-editor {
+    padding: var(--panel-pad);
+}
+.note-article header {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+}
+.note-article .section-heading {
+    margin-bottom: 14px;
+}
+.note-article h2 {
+    font-size: clamp(1.65rem, 3vw, 2.45rem);
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+}
+.note-metadata,
+.editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 12px;
+}
+.note-body {
+    white-space: pre-wrap;
+    font-size: 1rem;
+    line-height: 1.9;
+    padding-block: 22px;
+}
+.note-editor form {
+    display: grid;
+    gap: 18px;
+}
+.note-editor .notice {
+    margin-bottom: 16px;
+}
+.editor-fields {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 14px;
+}
+.editor-content textarea {
+    min-height: 230px;
+    resize: vertical;
+    line-height: 1.8;
+}
+.editor-actions {
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 0;
+}
+.note-placeholder {
+    align-self: center;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 32px;
+    text-align: center;
+}
+.note-placeholder h2 {
+    font-size: 1.15rem;
+    font-weight: 680;
+}
+.note-placeholder p {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+.paper-glyph {
+    display: grid;
+    align-content: center;
+    gap: 5px;
+    width: 42px;
+    height: 50px;
+    padding: 9px;
+    margin-bottom: 12px;
+    border: 1px solid var(--edge);
+    border-radius: 5px;
+    box-shadow: 4px 4px var(--soft);
+    transform: rotate(-5deg);
+}
+.paper-glyph i {
+    height: 1px;
+    background: var(--edge);
+}
+.paper-glyph i:last-child {
+    width: 60%;
+}
+@media (max-width: 720px) {
+    .note-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .note-list {
+        max-height: 210px;
+    }
+    .note-reader {
+        min-height: 200px;
+    }
+    .editor-fields {
+        grid-template-columns: 1fr;
+    }
+    .journal-heading .button {
+        padding-inline: 10px;
+    }
+}

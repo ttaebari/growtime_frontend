@@ -3,13 +3,13 @@
     "name": "GrowTime - 산업기능요원 복무 관리",
     "icons": [
         {
-            "src": "favicon.ico",
-            "sizes": "64x64 32x32 24x24 16x16",
-            "type": "image/x-icon"
+            "src": "growtime-mark.svg",
+            "sizes": "any",
+            "type": "image/svg+xml"
         }
     ],
     "start_url": ".",
     "display": "standalone",
-    "theme_color": "#111827",
+    "theme_color": "#f6f6f5",
     "background_color": "#ffffff"
 }

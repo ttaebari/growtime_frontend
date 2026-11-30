@@ -1,3 +1,4 @@
+import "./journal.css";
 import { useState, useEffect, FC } from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "@/components/Layout";
@@ -166,7 +167,7 @@ const NotePage: FC<NotePageProps> = ({ githubId, selectedNote: initialNote, onSa
             }
         } catch (err: any) {
             console.error("회고 저장 실패:", err);
-            setSaveError(err.response?.data?.error || "회고 저장에 실패했습니다.");
+            setSaveError(err.response?.data?.error?.message || "회고 저장에 실패했습니다.");
         } finally {
             setIsSaving(false);
         }
@@ -198,46 +199,48 @@ const NotePage: FC<NotePageProps> = ({ githubId, selectedNote: initialNote, onSa
 
     return (
         <Layout>
-            <NotePageHeader onBack={handleBack} onNewNote={handleNewNote} />
+            <main className="frame page">
+                <NotePageHeader onBack={handleBack} onNewNote={handleNewNote} />
 
-            <div className="container flex gap-6 px-4 py-6 mx-auto" style={{ height: "calc(100vh - 120px)" }}>
-                <NoteListPanel
-                    notes={getFilteredNotes()}
-                    loading={loadingNotes}
-                    error={notesError}
-                    selectedNoteId={selectedNote?.id ?? null}
-                    searchKeyword={searchKeyword}
-                    selectedFilter={selectedFilter}
-                    onSearchKeywordChange={setSearchKeyword}
-                    onSearch={(keyword) => loadNotes(keyword)}
-                    onFilterChange={setSelectedFilter}
-                    onRetry={() => loadNotes()}
-                    onSelectNote={handleNoteClick}
-                    onNewNote={handleNewNote}
-                />
+                <div className="note-workspace">
+                    <NoteListPanel
+                        notes={getFilteredNotes()}
+                        loading={loadingNotes}
+                        error={notesError}
+                        selectedNoteId={selectedNote?.id ?? null}
+                        searchKeyword={searchKeyword}
+                        selectedFilter={selectedFilter}
+                        onSearchKeywordChange={setSearchKeyword}
+                        onSearch={(keyword) => loadNotes(keyword)}
+                        onFilterChange={setSelectedFilter}
+                        onRetry={() => loadNotes()}
+                        onSelectNote={handleNoteClick}
+                        onNewNote={handleNewNote}
+                    />
 
-                <div className="flex flex-col flex-1 bg-white rounded-xl border border-gray-200 shadow-xl dark:bg-gray-800 dark:border-gray-700">
-                    {isCreating || isEditing ? (
-                        <NoteForm
-                            isCreating={isCreating}
-                            title={title}
-                            content={content}
-                            developType={developType}
-                            isSaving={isSaving}
-                            saveError={saveError}
-                            onTitleChange={setTitle}
-                            onContentChange={setContent}
-                            onDevelopTypeChange={setDevelopType}
-                            onCancel={handleCancel}
-                            onSubmit={handleSave}
-                        />
-                    ) : selectedNote ? (
-                        <NoteDetail note={selectedNote} onEdit={handleEditNote} />
-                    ) : (
-                        <NotePlaceholder />
-                    )}
+                    <div className="surface note-reader">
+                        {isCreating || isEditing ? (
+                            <NoteForm
+                                isCreating={isCreating}
+                                title={title}
+                                content={content}
+                                developType={developType}
+                                isSaving={isSaving}
+                                saveError={saveError}
+                                onTitleChange={setTitle}
+                                onContentChange={setContent}
+                                onDevelopTypeChange={setDevelopType}
+                                onCancel={handleCancel}
+                                onSubmit={handleSave}
+                            />
+                        ) : selectedNote ? (
+                            <NoteDetail note={selectedNote} onEdit={handleEditNote} />
+                        ) : (
+                            <NotePlaceholder />
+                        )}
+                    </div>
                 </div>
-            </div>
+            </main>
         </Layout>
     );
 };

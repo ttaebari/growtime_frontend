@@ -54,5 +54,5 @@ Vercel Output Directory는 `build`입니다.
 ## 배포
 
 - Production URL: https://growtime-frontend-nine.vercel.app/
-- `master` 브랜치에 병합 후 GitHub Actions 또는 Vercel 배포가 실행됩니다.
+- `master`에서 GitHub Actions가 `npm ci`로 잠금 파일의 Vercel CLI를 설치하고, `vercel build --prod` 결과를 `vercel deploy --prebuilt --prod`로 배포합니다.
 - GitHub OAuth App의 callback URL에는 Vercel 프론트 주소 기준 `/callback`을 등록해야 합니다.

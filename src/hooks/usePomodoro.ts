@@ -49,7 +49,7 @@ export const usePomodoro = () => {
                 audioRef.current.play().catch(() => undefined);
             }
             // 브라우저 알림
-            if (Notification.permission === "granted") {
+            if ("Notification" in window && Notification.permission === "granted") {
                 new Notification("Time's up!", {
                     body: `${mode === "focus" ? "Focus time" : "Break time"} is over.`,
                 });
@@ -61,7 +61,7 @@ export const usePomodoro = () => {
 
     // 알림 권한 요청
     useEffect(() => {
-        if (Notification.permission !== "granted" && Notification.permission !== "denied") {
+        if ("Notification" in window && Notification.permission === "default") {
             Notification.requestPermission();
         }
     }, []);
