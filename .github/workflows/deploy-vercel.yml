@@ -36,16 +36,34 @@ jobs:
               run: npm ci
 
             - name: Pull Vercel environment
-              run: ./node_modules/.bin/vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+              id: pull
+              run: ./node_modules/.bin/vercel pull --yes --environment=production
               env:
                   VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
+            - name: Check Vercel access if project pull fails
+              if: failure() && steps.pull.outcome == 'failure'
+              env:
+                  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+              run: |
+                  check_access() {
+                    response=$(mktemp)
+                    status=$(curl -sS --max-time 15 -o "$response" -w '%{http_code}' \
+                      -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/$2")
+                    code=$(jq -r '.error.code // "none" | select(test("^[A-Za-z0-9_.-]+$"))' "$response")
+                    invalid=$(jq -r '.error.invalidToken == true' "$response")
+                    echo "Vercel $1: HTTP $status (error code: $code, invalid token: $invalid)"
+                    rm -f "$response"
+                  }
+                  check_access account v2/user
+                  check_access project "v9/projects/$VERCEL_PROJECT_ID?teamId=$VERCEL_ORG_ID"
+
             - name: Build
-              run: ./node_modules/.bin/vercel build --prod --token="$VERCEL_TOKEN"
+              run: ./node_modules/.bin/vercel build --prod
               env:
                   VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
             - name: Deploy
-              run: ./node_modules/.bin/vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+              run: ./node_modules/.bin/vercel deploy --prebuilt --prod
               env:
                   VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
