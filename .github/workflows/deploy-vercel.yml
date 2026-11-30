@@ -66,6 +66,15 @@ jobs:
               env:
                   VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
+            - name: Verify public OAuth configuration in the built assets
+              run: |
+                  assets=.vercel/output/static/assets
+                  grep -Fq --include='*.js' -r 'https://growtime-frontend-nine.vercel.app/callback' "$assets"
+                  if grep -Fq --include='*.js' -r '[SENSITIVE]' "$assets"; then
+                    echo 'A Vercel environment placeholder was embedded in the public JavaScript.' >&2
+                    exit 1
+                  fi
+
             - name: Deploy
               run: ./node_modules/.bin/vercel deploy --prebuilt --prod
               env:

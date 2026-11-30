@@ -73,6 +73,32 @@ button:disabled {
     background: var(--paper);
     border-bottom: 1px solid var(--line);
 }
+.app-layout {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+.app-footer {
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+.app-footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    padding-block: 16px;
+}
+.app-footer-inner small {
+    font-size: inherit;
+}
+.app-footer-inner a:hover {
+    text-decoration: underline;
+}
 .app-header-inner {
     display: flex;
     align-items: center;
@@ -276,7 +302,6 @@ label:has(.field) {
 }
 
 .login-page {
-    min-height: calc(100svh - 73px);
     display: grid;
     align-content: center;
     padding-block: clamp(24px, 5vw, 72px);
@@ -355,7 +380,6 @@ label:has(.field) {
 .state-page {
     display: grid;
     place-items: center;
-    min-height: calc(100svh - 73px);
     padding: 24px;
 }
 .state-panel {
@@ -426,9 +450,6 @@ label:has(.field) {
     }
     .brand {
         font-size: 21px;
-    }
-    .login-page {
-        min-height: calc(100svh - 61px);
     }
     .login-panel {
         grid-template-columns: 1fr;

@@ -13,7 +13,7 @@ export default function Layout({ children, publicPage = false }: LayoutProps) {
     const themeLabel = theme === "dark" ? "라이트 모드로 전환" : "다크 모드로 전환";
 
     return (
-        <>
+        <div className="app-layout">
             <header className="app-header">
                 <div className="app-header-inner">
                     <Link to={publicPage ? "/" : "/main"} className="brand" aria-label="GrowTime 홈">
@@ -62,6 +62,12 @@ export default function Layout({ children, publicPage = false }: LayoutProps) {
                 </div>
             </header>
             {children}
-        </>
+            <footer className="app-footer">
+                <div className="frame app-footer-inner">
+                    <small>© {new Date().getFullYear()} GrowTime</small>
+                    <a href="https://github.com/ttaebari/growtime">프로젝트 GitHub</a>
+                </div>
+            </footer>
+        </div>
     );
 }

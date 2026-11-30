@@ -55,7 +55,8 @@ Vercel Output Directory는 `build`입니다.
 
 - Production URL: https://growtime-frontend-nine.vercel.app/
 - `master`에서 GitHub Actions가 `npm ci`로 잠금 파일의 Vercel CLI를 설치하고, `vercel build --prod` 결과를 `vercel deploy --prebuilt --prod`로 배포합니다.
-- GitHub OAuth App의 callback URL에는 Vercel 프론트 주소 기준 `/callback`을 등록해야 합니다.
+- GitHub OAuth App에 등록한 운영 콜백은 `https://growtime-frontend-nine.vercel.app/callback`입니다. 운영 빌드는 이 공개 주소를 사용하고, 배포 워크플로는 빌드된 JS에 콜백 주소가 포함되고 Vercel의 마스킹 문자열이 없는지 확인합니다. 프리뷰 주소에서 로그인하면 운영 사이트로 이동합니다.
+- 로컬에서는 개발용 OAuth App의 클라이언트 ID와 콜백을 `.env.local`의 `VITE_GITHUB_CLIENT_ID`, `VITE_GITHUB_REDIRECT_URI`에 설정합니다. 백엔드에도 같은 개발용 앱을 설정합니다.
 
 로그인 시 탭에 10분 동안 유효한 일회용 `state`를 저장합니다. 콜백은 저장한 값을 대조하고 소비한 뒤 인가 코드를 백엔드로 전달합니다. 회고 목록은 사용자가 선택한 검색어와 개발 분야를 API로 전달하고 조건에 맞는 결과를 10건씩 표시합니다.
 
