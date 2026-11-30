@@ -8,6 +8,9 @@ type NoteListPanelProps = {
     selectedNoteId: number | null;
     searchKeyword: string;
     selectedFilter: DevelopType | "ALL";
+    page: number;
+    totalPages: number;
+    onPageChange: (page: number) => void;
     onSearchKeywordChange: (value: string) => void;
     onSearch: (keyword: string) => void;
     onFilterChange: (filter: DevelopType | "ALL") => void;
@@ -23,6 +26,9 @@ const NoteListPanel: FC<NoteListPanelProps> = ({
     selectedNoteId,
     searchKeyword,
     selectedFilter,
+    page,
+    totalPages,
+    onPageChange,
     onSearchKeywordChange,
     onSearch,
     onFilterChange,
@@ -118,6 +124,17 @@ const NoteListPanel: FC<NoteListPanelProps> = ({
                     ))
                 )}
             </div>
+            {!error && totalPages > 1 && (
+                <nav className="note-pagination" aria-label="회고 페이지">
+                    <button className="button" disabled={loading || page === 0} onClick={() => onPageChange(page - 1)}>
+                        이전
+                    </button>
+                    <span aria-live="polite">{page + 1} / {totalPages}</span>
+                    <button className="button" disabled={loading || page + 1 >= totalPages} onClick={() => onPageChange(page + 1)}>
+                        다음
+                    </button>
+                </nav>
+            )}
         </section>
     );
 };

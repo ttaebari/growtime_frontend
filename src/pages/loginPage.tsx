@@ -1,11 +1,13 @@
 import { useState, useEffect, FC } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { AuthService } from "@/services/authService";
+import { beginGitHubLogin } from "@/services/githubOAuthState";
 
 // 로그인 페이지 컴포넌트
 const LoginPage: FC = () => {
-    const [error, setError] = useState<string | null>(null);
+    const location = useLocation();
+    const [error, setError] = useState<string | null>(location.state?.loginError ?? null);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -29,6 +31,12 @@ const LoginPage: FC = () => {
             redirect_uri: redirectUri,
             scope,
         });
+        try {
+            params.set("state", beginGitHubLogin(window.sessionStorage));
+        } catch {
+            setError("로그인 요청을 저장할 수 없습니다. 브라우저의 저장소 설정을 확인해 주세요.");
+            return;
+        }
         const githubAuthUrl = `https://github.com/login/oauth/authorize?${params.toString()}`;
         window.location.href = githubAuthUrl;
     };

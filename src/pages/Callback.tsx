@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { AuthService } from "@/services/authService";
+import { consumeGitHubCallback } from "@/services/githubOAuthState";
 
 const Callback = () => {
     const navigate = useNavigate();
@@ -11,33 +12,23 @@ const Callback = () => {
 
     useEffect(() => {
         const handleLogin = async () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const code = urlParams.get("code");
-
-            if (!code) {
-                alert("인증 코드가 없습니다.");
-                navigate("/");
-                return;
-            }
-
             if (processedRef.current) return;
             processedRef.current = true;
 
             try {
+                const code = consumeGitHubCallback(new URLSearchParams(window.location.search), window.sessionStorage);
+                window.history.replaceState(window.history.state, "", window.location.pathname);
                 await AuthService.waitForBackendReady();
                 setStatusMessage("로그인 처리 중...");
                 await AuthService.login(code);
-                // 로그인 성공 시 메인 페이지로 이동
-                navigate("/main");
+                navigate("/main", { replace: true });
             } catch (error: any) {
-                AuthService.clearAuth();
-                console.error("로그인 실패:", error);
                 const errorMessage =
                     error.response?.data?.error?.message ||
                     error.response?.data?.message ||
+                    error.message ||
                     "로그인 처리에 실패했습니다.";
-                alert(errorMessage);
-                navigate("/");
+                navigate("/", { replace: true, state: { loginError: errorMessage } });
             }
         };
 

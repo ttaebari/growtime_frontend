@@ -1,5 +1,5 @@
 import api from "@/api/api";
-import { CreateNoteRequest, UpdateNoteRequest, Note } from "@/types/note/types";
+import { CreateNoteRequest, UpdateNoteRequest, Note, DevelopType } from "@/types/note/types";
 import { ApiResponse } from "@/types/common";
 
 export interface NoteListResponse {
@@ -10,11 +10,6 @@ export interface NoteListResponse {
     size: number;
 }
 
-export interface NoteSearchResponse {
-    notes: Note[];
-    totalCount: number;
-}
-
 export interface NoteCountResponse {
     count: number;
 }
@@ -22,11 +17,12 @@ export interface NoteCountResponse {
 // 회고 관련 API
 export const NoteService = {
     // 회고 목록 가져오기 (페이징)
-    getNotes: async (githubId: string, page: number = 0, size: number = 10) => {
-        // Backend returns NoteListResponse wrapped in ApiResponse
-        const response = await api.get<ApiResponse<NoteListResponse>>(
-            `/api/notes/${githubId}?page=${page}&size=${size}`
-        );
+    getNotes: async (
+        githubId: string,
+        params: { page: number; keyword?: string; developType?: DevelopType },
+        signal: AbortSignal
+    ) => {
+        const response = await api.get<ApiResponse<NoteListResponse>>(`/api/notes/${githubId}`, { params, signal });
         return response.data.data;
     },
 
@@ -51,14 +47,6 @@ export const NoteService = {
     // 회고 삭제
     deleteNote: async (githubId: string, noteId: string) => {
         const response = await api.delete<ApiResponse<void>>(`/api/notes/${githubId}/${noteId}`);
-        return response.data.data;
-    },
-
-    // 회고 검색
-    searchNotes: async (githubId: string, keyword: string) => {
-        const response = await api.get<ApiResponse<NoteSearchResponse>>(
-            `/api/notes/${githubId}/search?keyword=${encodeURIComponent(keyword)}`
-        );
         return response.data.data;
     },
 

@@ -40,8 +40,7 @@ export const AuthService = {
 
     // 인가 코드로 로그인 요청
     login: async (code: string) => {
-        // 백엔드의 변경될 엔드포인트로 요청
-        const response = await api.get<ApiResponse<LoginResponse>>(`/callback?code=${code}`);
+        const response = await api.get<ApiResponse<LoginResponse>>("/callback", { params: { code } });
         // ApiResponse unwrapping: response (Axios) -> data (ApiResponse) -> data (LoginResponse)
         const { accessToken, refreshToken, githubId } = response.data.data;
 

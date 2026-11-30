@@ -56,3 +56,11 @@ Vercel Output Directory는 `build`입니다.
 - Production URL: https://growtime-frontend-nine.vercel.app/
 - `master`에서 GitHub Actions가 `npm ci`로 잠금 파일의 Vercel CLI를 설치하고, `vercel build --prod` 결과를 `vercel deploy --prebuilt --prod`로 배포합니다.
 - GitHub OAuth App의 callback URL에는 Vercel 프론트 주소 기준 `/callback`을 등록해야 합니다.
+
+로그인 시 탭에 10분 동안 유효한 일회용 `state`를 저장합니다. 콜백은 저장한 값을 대조하고 소비한 뒤 인가 코드를 백엔드로 전달합니다. 회고 목록은 사용자가 선택한 검색어와 개발 분야를 API로 전달하고 조건에 맞는 결과를 10건씩 표시합니다.
+
+## 2026-11-30 Vercel 자동 배포 복구
+
+1. `master` 푸시 후 Actions가 Vercel 운영 환경을 가져오는 단계에서 중단됐다. 계정에 만료 기한이 없는 토큰이 표시됐지만, 저장소의 `VERCEL_TOKEN`으로 계정과 프로젝트를 조회하자 두 API 모두 HTTP 403과 `invalidToken: true`를 반환했다. [실패한 실행](https://github.com/ttaebari/growtime_frontend/actions/runs/46334852742/attempts/1)
+2. Vercel 대시보드에서 운영 브랜치와 커밋 `763b1d3`을 확인한 뒤 수동 배포했다. 운영 도메인에서 새 스타일과 이미지가 제공되는 것을 확인했다. [수동 배포](https://vercel.com/ttaebaris-projects/growtime-frontend/CKaEXp6BoBdZudUSo223Jywu28fd)
+3. GitHub Actions의 `VERCEL_TOKEN`을 갱신하고 같은 커밋의 실패 작업을 재실행했다. 인증·빌드·배포가 통과했고, 운영 도메인이 새 배포에 연결돼 HTTP 200을 반환했다. [성공한 재실행](https://github.com/ttaebari/growtime_frontend/actions/runs/46334852742/attempts/2) · [Vercel 배포](https://vercel.com/ttaebaris-projects/growtime-frontend/7NggwPHhf6jrvH6fjyr4sBYRw9wr)

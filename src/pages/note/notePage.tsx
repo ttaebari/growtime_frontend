@@ -25,7 +25,8 @@ const NotePage: FC<NotePageProps> = ({ githubId, selectedNote: initialNote, onSa
     const [loadingNotes, setLoadingNotes] = useState(true);
     const [notesError, setNotesError] = useState<string | null>(null);
     const [searchKeyword, setSearchKeyword] = useState("");
-    const [selectedFilter, setSelectedFilter] = useState<DevelopType | "ALL">("ALL");
+    const [query, setQuery] = useState({ page: 0, keyword: "", developType: "ALL" as DevelopType | "ALL" });
+    const [totalPages, setTotalPages] = useState(0);
 
     const [selectedNote, setSelectedNote] = useState<Note | null>(initialNote || null);
     const [isEditing, setIsEditing] = useState(false);
@@ -38,41 +39,7 @@ const NotePage: FC<NotePageProps> = ({ githubId, selectedNote: initialNote, onSa
 
     const [developType, setDevelopType] = useState<DevelopType>(DevelopType.FRONTEND);
 
-    const getGitHubId = () => {
-        return githubId || AuthService.getGithubId() || "";
-    };
-
-    const getFilteredNotes = () => {
-        if (selectedFilter === "ALL") {
-            return notes;
-        }
-        return notes.filter((note) => note.developType === selectedFilter);
-    };
-
-    const loadNotes = async (keyword?: string) => {
-        try {
-            setLoadingNotes(true);
-            setNotesError(null);
-
-            const currentGitHubId = getGitHubId();
-            if (!currentGitHubId) return;
-
-            let notesData;
-            if (keyword && keyword.trim()) {
-                const response = await NoteService.searchNotes(currentGitHubId, keyword);
-                notesData = response.notes;
-            } else {
-                const response = await NoteService.getNotes(currentGitHubId);
-                notesData = response.notes;
-            }
-            setNotes(notesData);
-        } catch (err: any) {
-            console.error("회고 목록 로드 실패:", err);
-            setNotesError("회고 목록을 불러올 수 없습니다.");
-        } finally {
-            setLoadingNotes(false);
-        }
-    };
+    const currentGitHubId = githubId || AuthService.getGithubId() || "";
 
     const handleNoteClick = (note: Note) => {
         setSelectedNote(note);
@@ -126,7 +93,6 @@ const NotePage: FC<NotePageProps> = ({ githubId, selectedNote: initialNote, onSa
         setSaveError(null);
 
         try {
-            const currentGitHubId = getGitHubId();
             if (!currentGitHubId) {
                 setSaveError("사용자 정보를 찾을 수 없습니다.");
                 return;
@@ -139,25 +105,18 @@ const NotePage: FC<NotePageProps> = ({ githubId, selectedNote: initialNote, onSa
                     developType: developType,
                 });
 
-                await loadNotes();
+                setQuery((previous) => ({ ...previous, page: 0 }));
 
                 setSelectedNote(newNote);
                 setIsCreating(false);
             } else if (isEditing && selectedNote) {
-                await NoteService.updateNote(currentGitHubId, selectedNote.id.toString(), {
+                const updatedNote = await NoteService.updateNote(currentGitHubId, selectedNote.id.toString(), {
                     title: title.trim(),
                     content: content.trim(),
                     developType: developType,
                 });
 
-                await loadNotes();
-
-                const updatedNote = {
-                    ...selectedNote,
-                    title: title.trim(),
-                    content: content.trim(),
-                    developType: developType,
-                };
+                setQuery((previous) => ({ ...previous }));
                 setSelectedNote(updatedNote);
                 setIsEditing(false);
             }
@@ -182,11 +141,42 @@ const NotePage: FC<NotePageProps> = ({ githubId, selectedNote: initialNote, onSa
     };
 
     useEffect(() => {
-        const currentGitHubId = getGitHubId();
-        if (currentGitHubId) {
-            loadNotes();
+        if (!currentGitHubId) {
+            setNotes([]);
+            setTotalPages(0);
+            setNotesError("로그인이 필요합니다.");
+            setLoadingNotes(false);
+            return;
         }
-    }, [githubId]);
+        const controller = new AbortController();
+        const params = {
+            page: query.page,
+            keyword: query.keyword || undefined,
+            developType: query.developType === "ALL" ? undefined : query.developType,
+        };
+        setLoadingNotes(true);
+        setNotesError(null);
+        NoteService.getNotes(currentGitHubId, params, controller.signal)
+            .then((result) => {
+                if (controller.signal.aborted) return;
+                const lastPage = Math.max(0, result.totalPages - 1);
+                if (query.page > lastPage) {
+                    setQuery((previous) => ({ ...previous, page: lastPage }));
+                    return;
+                }
+                setNotes(result.notes);
+                setTotalPages(result.totalPages);
+            })
+            .catch((error) => {
+                if (!controller.signal.aborted) {
+                    setNotesError(error.response?.data?.error?.message || "회고 목록을 불러올 수 없습니다.");
+                }
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setLoadingNotes(false);
+            });
+        return () => controller.abort();
+    }, [currentGitHubId, query]);
 
     useEffect(() => {
         if (initialNote) {
@@ -204,16 +194,19 @@ const NotePage: FC<NotePageProps> = ({ githubId, selectedNote: initialNote, onSa
 
                 <div className="note-workspace">
                     <NoteListPanel
-                        notes={getFilteredNotes()}
+                        notes={notes}
                         loading={loadingNotes}
                         error={notesError}
                         selectedNoteId={selectedNote?.id ?? null}
                         searchKeyword={searchKeyword}
-                        selectedFilter={selectedFilter}
+                        selectedFilter={query.developType}
+                        page={query.page}
+                        totalPages={totalPages}
+                        onPageChange={(page) => setQuery((previous) => ({ ...previous, page }))}
                         onSearchKeywordChange={setSearchKeyword}
-                        onSearch={(keyword) => loadNotes(keyword)}
-                        onFilterChange={setSelectedFilter}
-                        onRetry={() => loadNotes()}
+                        onSearch={(keyword) => setQuery((previous) => ({ ...previous, keyword: keyword.trim(), page: 0 }))}
+                        onFilterChange={(developType) => setQuery((previous) => ({ ...previous, developType, page: 0 }))}
+                        onRetry={() => setQuery((previous) => ({ ...previous }))}
                         onSelectNote={handleNoteClick}
                         onNewNote={handleNewNote}
                     />
